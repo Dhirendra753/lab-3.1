@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC081BCT014</title>
+</head>
+<body style="font-family: Arial; background-color: #eef3f8;">
+<h1 style="text-align: center; color: #0b3d91;">Sagarmatha Engineering College</h1>
+<form id="form" novalidate style="max-width: 400px; margin: auto; padding: 20px; background: white; border-radius: 8px;">
+  <h2 style="text-align: center;">Registration Form</h2>
+
+  <p>Full Name:<br><input type="text" id="name" style="width: 95%; padding: 6px;">
+  <br><span id="nameError" style="color: red;"></span></p>
+
+  <p>Email:<br><input type="email" id="email" style="width: 95%; padding: 6px;">
+  <br><span id="emailError" style="color: red;"></span></p>
+
+  <p>Password:<br><input type="password" id="password" style="width: 95%; padding: 6px;">
+  <br><span id="passwordError" style="color: red;"></span></p>
+
+  <p>Confirm Password:<br><input type="password" id="confirm" style="width: 95%; padding: 6px;">
+  <br><span id="confirmError" style="color: red;"></span></p>
+
+  <p>Age:<br><input type="number" id="age" style="width: 95%; padding: 6px;">
+  <br><span id="ageError" style="color: red;"></span></p>
+
+  <p><input type="checkbox" id="terms"> I agree to terms &amp; conditions
+  <br><span id="termsError" style="color: red;"></span></p>
+
+  <button type="submit" style="width: 100%; padding: 10px; background: #0b3d91; color: white; border: none;">Submit</button>
+</form>
+
+<script>
+const get = id => document.getElementById(id).value;
+
+function validate() {
+  const name = get("name").trim(), email = get("email").trim();
+  const pass = get("password"), confirm = get("confirm"), age = get("age");
+  const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const errors = {
+    name: name === "" ? "Name is required" : name.length < 3 ? "Name must be at least 3 characters" : "",
+    email: email === "" ? "Email is required" : !pattern.test(email) ? "Enter a valid email" : "",
+    password: pass === "" ? "Password is required" : pass.length < 6 ? "Password must be at least 6 characters" : "",
+    confirm: confirm === "" ? "Confirm your password" : confirm !== pass ? "Passwords do not match" : "",
+    age: age === "" ? "Age is required" : Number(age) < 18 ? "Age must be 18 or above" : "",
+    terms: document.getElementById("terms").checked ? "" : "You must accept the terms"
+  };
+  for (const id in errors) document.getElementById(id + "Error").textContent = errors[id];
+  return Object.values(errors).every(e => e === "");
+}
+
+document.getElementById("form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (validate()) {
+    alert("Registration successful!");
+    this.reset();
+  }
+});
+</script>
+</body>
+</html>
