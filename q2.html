@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC081BCT014</title>
+</head>
+<body>
+<p id="text" style="color: black">Welcome to JavaScript Lab!</p>
+<input type="text" id="newText" placeholder="New Text">
+<button onclick="changeText()">Change Text</button>
+<button onclick="changeColor()">Change Color</button>
+<script>
+function changeText() {
+  const value = document.getElementById("newText").value.trim();
+  if (value !== "") document.getElementById("text").textContent = value;
+}
+function changeColor() {
+  const p = document.getElementById("text");
+  p.style.color = p.style.color === "black" ? "indigo" : "black";
+}
+</script>
+</body>
+</html>
