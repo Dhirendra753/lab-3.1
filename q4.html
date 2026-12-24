@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC081BCT014</title>
+</head>
+<body style="font-family: Arial; background-color: #eef3f8;">
+<h1 style="text-align: center; color: #0b3d91;">Sagarmatha Engineering College</h1>
+<form id="form" novalidate style="max-width: 400px; margin: auto; padding: 20px; background: white; border-radius: 8px;">
+  <h2 style="text-align: center;">Registration Form</h2>
+
+  <p>Full Name:<br><input type="text" id="name" style="width: 95%; padding: 6px;">
+  <br><span id="nameError" style="color: red;"></span></p>
+
+  <p>Email:<br><input type="email" id="email" style="width: 95%; padding: 6px;">
+  <br><span id="emailError" style="color: red;"></span></p>
+
+  <p>Password:<br><input type="password" id="password" style="width: 95%; padding: 6px;">
+  <br><span id="passwordError" style="color: red;"></span></p>
+
+  <p>Confirm Password:<br><input type="password" id="confirm" style="width: 95%; padding: 6px;">
+  <br><span id="confirmError" style="color: red;"></span></p>
+
+  <p>Age:<br><input type="number" id="age" style="width: 95%; padding: 6px;">
+  <br><span id="ageError" style="color: red;"></span></p>
+
+  <p><input type="checkbox" id="terms"> I agree to terms &amp; conditions
+  <br><span id="termsError" style="color: red;"></span></p>
+
+  <button type="submit" style="width: 100%; padding: 10px; background: #0b3d91; color: white; border: none;">Submit</button>
+</form>
+
+<div style="max-width: 440px; margin: 20px auto; text-align: center;">
+  <p id="message" style="color: red;"></p>
+  <button id="clear" hidden style="padding: 8px 14px; background: #b00020; color: white; border: none;">Clear All Users</button>
+  <h3>Registered Users</h3>
+  <div id="users" style="overflow-x: auto;"></div>
+</div>
+
+<script>
+const get = id => document.getElementById(id).value;
+const message = document.getElementById("message");
+const clearBtn = document.getElementById("clear");
+const getUsers = () => JSON.parse(localStorage.getItem("users")) || [];
+
+function validate() {
+  const name = get("name").trim(), email = get("email").trim();
+  const pass = get("password"), confirm = get("confirm"), age = get("age");
+  const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const errors = {
+    name: name === "" ? "Name is required" : name.length < 3 ? "Name must be at least 3 characters" : "",
+    email: email === "" ? "Email is required" : !pattern.test(email) ? "Enter a valid email" : "",
+    password: pass === "" ? "Password is required" : pass.length < 6 ? "Password must be at least 6 characters" : "",
+    confirm: confirm === "" ? "Confirm your password" : confirm !== pass ? "Passwords do not match" : "",
+    age: age === "" ? "Age is required" : Number(age) < 18 ? "Age must be 18 or above" : "",
+    terms: document.getElementById("terms").checked ? "" : "You must accept the terms"
+  };
+  for (const id in errors) document.getElementById(id + "Error").textContent = errors[id];
+  return Object.values(errors).every(e => e === "");
+}
+
+function showUsers() {
+  const users = getUsers();
+  const box = document.getElementById("users");
+  box.textContent = "";
+  if (users.length === 0) return;
+  const table = document.createElement("table");
+  table.style.cssText = "width: 100%; border-collapse: collapse; background: white;";
+  const rows = [["S.N.", "Name", "Email", "Age"],
+    ...users.map((u, i) => [i + 1, u.name, u.email, u.age])];
+  rows.forEach(cells => {
+    const row = table.insertRow();
+    cells.forEach(v => {
+      const cell = row.insertCell();
+      cell.textContent = v;
+      cell.style.cssText = "border: 1px solid gray; padding: 6px;";
+    });
+  });
+  box.appendChild(table);
+}
+
+document.getElementById("form").addEventListener("submit", function (e) {
+  e.preventDefault();
+  message.textContent = "";
+  clearBtn.hidden = true;
+  if (!validate()) return;
+
+  const user = { name: get("name").trim(), email: get("email").trim(), age: Number(get("age")) };
+  const users = getUsers();
+  if (users.some(u => u.email.toLowerCase() === user.email.toLowerCase())) {
+    message.textContent = "Error: user already registered.";
+    clearBtn.hidden = false;
+    return;
+  }
+  users.push(user);
+  localStorage.setItem("users", JSON.stringify(users));
+  showUsers();
+  alert("Registration successful!");
+  this.reset();
+});
+
+clearBtn.addEventListener("click", () => {
+  localStorage.removeItem("users");
+  message.textContent = "";
+  clearBtn.hidden = true;
+  showUsers();
+});
+
+showUsers();
+</script>
+</body>
+</html>
